@@ -1,8 +1,1 @@
-{
-  "rules": {
-    ".read": "auth != null",
-    "businessData": {
-      ".write": "auth != null"
-    }
-  }
-}
+{"rules":{"businessData":{".read":"auth != null",".write":"auth != null"},"dailyPhotos":{".read":"auth != null",".write":"auth != null"}}}

@@ -46,3 +46,8 @@ clearAllBusinessData=function(){alert('Shared Firebase Data ආරක්ෂා�
 document.getElementById('content').inert=true;document.querySelector('.upload').inert=true;
 status('⏳ Firebase Authentication සම්බන්ධ වෙමින්...');
 signInAnonymously(auth).then(initializeCloud).catch(e=>{console.error('Firebase initialization error:',e);status('❌ Firebase සම්බන්ධතාව අසාර්ථකයි');alert('Firebase සම්බන්ධතාව අසාර්ථකයි: '+e.message+'\nFirebase Rules සහ Anonymous Authentication පරීක්ෂා කරන්න.')});
+
+import {update,remove} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
+import {onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+const photoPath=date=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(date))throw Error('Invalid date');return ref(database,'dailyPhotos/'+date)};
+onAuthStateChanged(auth,user=>{if(!user)return;window.photoCloud={watch:(date,cb,err)=>onValue(photoPath(date),s=>cb(Object.entries(s.val()||{}).map(([id,row])=>({...row,id}))),err),add:(date,rows)=>update(photoPath(date),Object.fromEntries(rows.map(({id,...row})=>[id,row]))),remove:(date,id)=>remove(ref(database,'dailyPhotos/'+date+'/'+id))};if(page==='dailyPhotos'){photoWatch();photoPaint()}});
