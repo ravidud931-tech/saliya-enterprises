@@ -20,8 +20,7 @@ function startLive(data){baseline=normalize(data);setView(baseline);ready=true;d
 async function readLegacy(){const snap=await get(ref(database));const value=snap.val()||{};const legacy={};let found=false;for(const k of keys){if(Array.isArray(value[k])){legacy[k]=value[k];if(value[k].length)found=true}else if(value[k]&&typeof value[k]==='object'){legacy[k]=Object.values(value[k]);if(legacy[k].length)found=true}}if(value.settings&&typeof value.settings==='object')legacy.settings=value.settings;return found?normalize(legacy):null}
 async function initializeCloud(){status('⏳ Firebase Database පරීක්ෂා කරමින්...');const snap=await get(cloudRef);let cloud=snap.val()?.payload;let legacy=null;try{legacy=await readLegacy()}catch(e){console.warn('Legacy root read unavailable',e)}
  if(cloud){startLive(normalize(cloud));return}
- const local=normalize(db);const hasLocal=keys.some(k=>local[k].length>0);const seed=legacy|| (hasLocal?local:normalize(initial));
- if(!confirm('Firebase හි අලුත් Shared Data එකක් ආරම්භ කරන්නද? '+(legacy?'පරණ Firebase Records හමු වුණා; ඒවා රැකගෙන Import කරනවා.':hasLocal?'මේ Browser එකේ දත්ත Cloud එකට Upload කරනවා.':'Database එක හිස්ව ආරම්භ වෙනවා.')))throw Error('Cloud setup අවලංගු කළා');
+ const seed=normalize(initial);
  status('⏳ Firebase මුල් දත්ත සකස් කරමින්...');const result=await runTransaction(cloudRef,current=>current?.payload?undefined:{payload:seed,updatedAt:Date.now()},{applyLocally:false});const final=result.snapshot.val()?.payload;if(!final)throw Error('Firebase data initialization failed');startLive(final)
 }
 // Original app's save() only writes localStorage. Intercept every record change,
